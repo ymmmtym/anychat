@@ -125,5 +125,45 @@ describe('HTTP Endpoints', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toMatch(/image\/(x-icon|vnd\.microsoft\.icon)/);
     });
+
+    test('should serve the Open Graph image and apple-touch-icon', async () => {
+      const [og, icon] = await Promise.all([
+        fetch(BASE_URL + '/og-image.png'),
+        fetch(BASE_URL + '/apple-touch-icon.png')
+      ]);
+      expect(og.status).toBe(200);
+      expect(og.headers.get('content-type')).toBe('image/png');
+      expect(icon.status).toBe(200);
+      expect(icon.headers.get('content-type')).toBe('image/png');
+    });
+  });
+
+  describe('Social metadata', () => {
+    test('should build absolute Open Graph URLs from PUBLIC_URL', async () => {
+      process.env.PUBLIC_URL = 'https://anychat.example.com/';
+      try {
+        const res = await fetch(BASE_URL + '/');
+        const html = await res.text();
+        expect(html).toContain('<meta property="og:url" content="https://anychat.example.com/">');
+        expect(html).toContain('<meta property="og:image" content="https://anychat.example.com/og-image.png">');
+        expect(html).toContain('<meta name="twitter:image" content="https://anychat.example.com/og-image.png">');
+        expect(html).not.toContain('__PUBLIC_URL__');
+      } finally {
+        delete process.env.PUBLIC_URL;
+      }
+    });
+
+    test('should fall back to the request origin when PUBLIC_URL is unset', async () => {
+      const res = await fetch(BASE_URL + '/');
+      const html = await res.text();
+      expect(html).toContain(`<meta property="og:image" content="${BASE_URL}/og-image.png">`);
+    });
+
+    test('should substitute PUBLIC_URL on /index.html as well', async () => {
+      const res = await fetch(BASE_URL + '/index.html');
+      const html = await res.text();
+      expect(html).not.toContain('__PUBLIC_URL__');
+      expect(html).toContain('rel="icon"');
+    });
   });
 });
