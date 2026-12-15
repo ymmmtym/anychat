@@ -58,7 +58,25 @@ jobs:
         with:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
+          load: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Smoke test image
+        run: |
+          set -eu
+          IMAGE=$(printf '%s\n' "${{ steps.meta.outputs.tags }}" | head -n1)
+          trap 'docker rm -f anychat-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name anychat-smoke -p 3000:3000 "$IMAGE"
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          docker logs anychat-smoke
+          curl -fsS http://localhost:3000/health
+          curl -fsS http://localhost:3000/favicon.svg >/dev/null
+          curl -fsS http://localhost:3000/favicon.ico >/dev/null
