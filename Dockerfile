@@ -13,6 +13,7 @@ WORKDIR /app
 
 COPY --from=builder --chown=nodejs:nodejs /app/node_modules ./node_modules
 COPY --chown=nodejs:nodejs server.js ./
+COPY --chown=nodejs:nodejs lib ./lib
 COPY --chown=nodejs:nodejs public ./public
 
 USER nodejs

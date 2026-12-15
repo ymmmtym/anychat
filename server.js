@@ -174,4 +174,8 @@ if (require.main === module) {
   server.listen(PORT, () => console.log('http://localhost:' + PORT));
 }
 
-module.exports = { app, server, io, storage, computeInlineHashes };
+// Bun auto-starts an HTTP server for entrypoints that export an `app` object,
+// which crashes this Express app, so exports are only exposed to importers.
+if (require.main !== module) {
+  module.exports = { app, server, io, storage, computeInlineHashes };
+}
