@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="anychat">
+  <rect width="64" height="64" rx="14" fill="#9333ea"/>
+  <path fill="#fff" d="M22 12h20a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H32l-10 9v-9a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8z"/>
+  <circle cx="26" cy="26" r="3" fill="#9333ea"/>
+  <circle cx="32" cy="26" r="3" fill="#9333ea"/>
+  <circle cx="38" cy="26" r="3" fill="#9333ea"/>
+</svg>

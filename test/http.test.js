@@ -105,5 +105,25 @@ describe('HTTP Endpoints', () => {
       const text = await res.text();
       expect(text).toContain('<!DOCTYPE html>');
     });
+
+    test('should link the favicon from index.html', async () => {
+      const res = await fetch(BASE_URL + '/');
+      const html = await res.text();
+      expect(html).toContain('rel="icon"');
+      expect(html).toContain('href="/favicon.svg"');
+      expect(html).toContain('href="/favicon.ico"');
+    });
+
+    test('should serve favicon.svg', async () => {
+      const res = await fetch(BASE_URL + '/favicon.svg');
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toContain('image/svg+xml');
+    });
+
+    test('should serve favicon.ico', async () => {
+      const res = await fetch(BASE_URL + '/favicon.ico');
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toMatch(/image\/(x-icon|vnd\.microsoft\.icon)/);
+    });
   });
 });
