@@ -53,7 +53,12 @@ bun run dev
 ALLOWED_ORIGINS=http://localhost:3000  # CORS allowed origins
 STORAGE_TYPE=memory                     # Storage backend: 'memory' or 'redis'
 REDIS_URL=redis://localhost:6379       # Redis connection URL (if using Redis)
+PUBLIC_URL=https://anychat.example.com # Public origin for OG/Twitter URLs (defaults to the request origin)
 ```
+
+`PUBLIC_URL` is used to build the absolute `og:url` / `og:image` / `twitter:image` URLs that
+social services (Notion, Slack, X, ...) read for link previews. Set it in production; without it
+the server falls back to the origin of the incoming request.
 
 ## Docker
 

@@ -39,6 +39,7 @@ node server.js           # production start (not bun run)
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | CORS許可オリジン |
 | `STORAGE_TYPE` | `memory` | `memory` または `redis` |
 | `REDIS_URL` | `redis://localhost:6379` | `STORAGE_TYPE=redis` のときのみ |
+| `PUBLIC_URL` | リクエストのオリジン | OG/Twitterメタ情報の絶対URL。本番では設定する |
 
 ## Boundaries
 

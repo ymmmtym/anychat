@@ -86,7 +86,30 @@ app.use(async (req, res, next) => {
   }
 });
 
-app.use(express.static('public'));
+// Absolute URLs are required by Open Graph, so index.html carries a
+// placeholder that is replaced with PUBLIC_URL (or the request origin).
+const PUBLIC_URL_PLACEHOLDER = '__PUBLIC_URL__';
+
+function publicBaseUrl(req) {
+  const configured = (process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  return configured || `${req.protocol}://${req.get('host')}`;
+}
+
+async function renderIndexHtml(req) {
+  const html = await fs.promises.readFile(INDEX_HTML_PATH, 'utf8');
+  return html.split(PUBLIC_URL_PLACEHOLDER).join(publicBaseUrl(req));
+}
+
+app.get(['/', '/index.html'], async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(await renderIndexHtml(req));
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.use(express.static('public', { index: false }));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
